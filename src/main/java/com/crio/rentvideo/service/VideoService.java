@@ -24,10 +24,21 @@ public class VideoService {
                 .toList();
     }
 
+    public List<VideoResponse> getAvailableVideos() {
+        return videoRepository.findByAvailabilityStatus(true).stream()
+                .map(this::mapToVideoResponse)
+                .toList();
+    }
+
     public VideoResponse getVideoById(String id) {
         Video video = videoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Video not found with id: " + id));
         return mapToVideoResponse(video);
+    }
+
+    public Video findVideoEntityById(String id) {
+        return videoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Video not found with id: " + id));
     }
 
     public VideoResponse createVideo(VideoRequest request) {
@@ -64,7 +75,14 @@ public class VideoService {
         videoRepository.deleteById(id);
     }
 
-    private VideoResponse mapToVideoResponse(Video video) {
+    public void updateAvailabilityStatus(String id, boolean available) {
+        Video video = videoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Video not found with id: " + id));
+        video.setAvailabilityStatus(available);
+        videoRepository.save(video);
+    }
+
+    public VideoResponse mapToVideoResponse(Video video) {
         return VideoResponse.builder()
                 .id(video.getId())
                 .title(video.getTitle())

@@ -1,5 +1,8 @@
 package com.crio.rentvideo.model;
 
+import java.time.LocalDateTime;
+
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -30,4 +33,7 @@ public class Video {
 
     @Builder.Default
     private Boolean availabilityStatus = true;
+
+    @CreatedDate
+    private LocalDateTime createdAt;
 }

@@ -6,7 +6,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -15,6 +14,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import com.crio.rentvideo.service.CustomUserDetailsService;
 
@@ -26,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 public class SecurityConfig {
 
     private final CustomUserDetailsService userDetailsService;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -37,16 +38,21 @@ public class SecurityConfig {
                         // Public endpoints
                         .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        // Video endpoints - GET accessible to authenticated users (CUSTOMER and ADMIN)
+                        // Video endpoints - GET accessible to authenticated users
                         .requestMatchers(HttpMethod.GET, "/api/videos/**").authenticated()
-                        // Video endpoints - POST, PUT, DELETE restricted to ADMIN only
-                        .requestMatchers(HttpMethod.POST, "/api/videos/**").hasRole("ADMIN")
+                        // Rental endpoints - rent/return accessible to authenticated users
+                        .requestMatchers(HttpMethod.POST, "/api/videos/*/rent").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/videos/*/return").authenticated()
+                        // Video management - POST, PUT, DELETE restricted to ADMIN only
+                        .requestMatchers(HttpMethod.POST, "/api/videos").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/videos/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/videos/**").hasRole("ADMIN")
+                        // Rental history endpoints
+                        .requestMatchers(HttpMethod.GET, "/api/rentals/**").authenticated()
                         // All other requests require authentication
                         .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider())
-                .httpBasic(Customizer.withDefaults());
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

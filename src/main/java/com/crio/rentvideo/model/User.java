@@ -1,5 +1,8 @@
 package com.crio.rentvideo.model;
 
+import java.time.LocalDateTime;
+
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -39,4 +42,7 @@ public class User {
     @NotNull
     @Builder.Default
     private Role role = Role.CUSTOMER;
+
+    @CreatedDate
+    private LocalDateTime createdAt;
 }

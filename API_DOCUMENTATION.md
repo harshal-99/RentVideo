@@ -59,7 +59,13 @@ POST /api/auth/register
 ```
 
 **Errors:**
-- `400 Bad Request` - Validation errors
+- `400 Bad Request` - Validation errors:
+  - `Email is required` - Email field is missing or blank
+  - `Invalid email format` - Email does not match valid email pattern
+  - `Password is required` - Password field is missing or blank
+  - `Password must be at least 6 characters` - Password is too short
+  - `First name is required` - First name field is missing or blank
+  - `Last name is required` - Last name field is missing or blank
 - `409 Conflict` - Email already registered
 
 ---
@@ -98,7 +104,10 @@ POST /api/auth/login
 ```
 
 **Errors:**
-- `400 Bad Request` - Validation errors
+- `400 Bad Request` - Validation errors:
+  - `Email is required` - Email field is missing or blank
+  - `Invalid email format` - Email does not match valid email pattern
+  - `Password is required` - Password field is missing or blank
 - `401 Unauthorized` - Invalid credentials
 
 ---
@@ -110,6 +119,40 @@ Returns a list of all videos in the system.
 
 ```
 GET /api/videos
+```
+
+**Access:** Authenticated (CUSTOMER, ADMIN)
+
+**Response:** `200 OK`
+```json
+[
+  {
+    "id": "507f1f77bcf86cd799439011",
+    "title": "The Matrix",
+    "director": "Wachowskis",
+    "genre": "Sci-Fi",
+    "availabilityStatus": true
+  },
+  {
+    "id": "507f1f77bcf86cd799439012",
+    "title": "Inception",
+    "director": "Christopher Nolan",
+    "genre": "Sci-Fi",
+    "availabilityStatus": true
+  }
+]
+```
+
+**Errors:**
+- `401 Unauthorized` - Not authenticated
+
+---
+
+#### Get Available Videos
+Returns a list of all available videos (where `availabilityStatus` is `true`).
+
+```
+GET /api/videos/available
 ```
 
 **Access:** Authenticated (CUSTOMER, ADMIN)
@@ -208,7 +251,10 @@ POST /api/videos
 ```
 
 **Errors:**
-- `400 Bad Request` - Validation errors
+- `400 Bad Request` - Validation errors:
+  - `Title is required` - Title field is missing or blank
+  - `Director is required` - Director field is missing or blank
+  - `Genre is required` - Genre field is missing or blank
 - `401 Unauthorized` - Not authenticated
 - `403 Forbidden` - Not an admin
 
@@ -257,7 +303,10 @@ PUT /api/videos/{id}
 ```
 
 **Errors:**
-- `400 Bad Request` - Validation errors
+- `400 Bad Request` - Validation errors:
+  - `Title is required` - Title field is missing or blank
+  - `Director is required` - Director field is missing or blank
+  - `Genre is required` - Genre field is missing or blank
 - `401 Unauthorized` - Not authenticated
 - `403 Forbidden` - Not an admin
 - `404 Not Found` - Video not found
@@ -284,6 +333,138 @@ DELETE /api/videos/{id}
 - `401 Unauthorized` - Not authenticated
 - `403 Forbidden` - Not an admin
 - `404 Not Found` - Video not found
+
+---
+
+### Rentals
+
+#### Rent a Video
+Rents a video for the authenticated user.
+
+```
+POST /api/videos/{videoId}/rent
+```
+
+**Access:** Authenticated (CUSTOMER, ADMIN)
+
+**Path Parameters:**
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| videoId | string | MongoDB ObjectId of the video to rent |
+
+**Response:** `201 Created`
+```json
+{
+  "id": "507f1f77bcf86cd799439020",
+  "videoId": "507f1f77bcf86cd799439011",
+  "videoTitle": "The Matrix",
+  "rentedAt": "2024-01-15T10:30:00",
+  "returnedAt": null,
+  "status": "ACTIVE"
+}
+```
+
+**Errors:**
+- `401 Unauthorized` - Not authenticated
+- `404 Not Found` - Video not found
+- `400 Bad Request` - Video not available or already rented
+
+---
+
+#### Return a Video
+Returns a rented video for the authenticated user.
+
+```
+POST /api/videos/{videoId}/return
+```
+
+**Access:** Authenticated (CUSTOMER, ADMIN)
+
+**Path Parameters:**
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| videoId | string | MongoDB ObjectId of the video to return |
+
+**Response:** `200 OK`
+```json
+{
+  "id": "507f1f77bcf86cd799439020",
+  "videoId": "507f1f77bcf86cd799439011",
+  "videoTitle": "The Matrix",
+  "rentedAt": "2024-01-15T10:30:00",
+  "returnedAt": "2024-01-16T14:20:00",
+  "status": "RETURNED"
+}
+```
+
+**Errors:**
+- `401 Unauthorized` - Not authenticated
+- `404 Not Found` - Video or rental not found
+- `400 Bad Request` - Video not currently rented by user
+
+---
+
+#### Get User Rentals
+Returns all rentals for the authenticated user.
+
+```
+GET /api/rentals
+```
+
+**Access:** Authenticated (CUSTOMER, ADMIN)
+
+**Response:** `200 OK`
+```json
+[
+  {
+    "id": "507f1f77bcf86cd799439020",
+    "videoId": "507f1f77bcf86cd799439011",
+    "videoTitle": "The Matrix",
+    "rentedAt": "2024-01-15T10:30:00",
+    "returnedAt": null,
+    "status": "ACTIVE"
+  },
+  {
+    "id": "507f1f77bcf86cd799439021",
+    "videoId": "507f1f77bcf86cd799439012",
+    "videoTitle": "Inception",
+    "rentedAt": "2024-01-10T09:00:00",
+    "returnedAt": "2024-01-12T15:30:00",
+    "status": "RETURNED"
+  }
+]
+```
+
+**Errors:**
+- `401 Unauthorized` - Not authenticated
+
+---
+
+#### Get User Active Rentals
+Returns all active (not yet returned) rentals for the authenticated user.
+
+```
+GET /api/rentals/active
+```
+
+**Access:** Authenticated (CUSTOMER, ADMIN)
+
+**Response:** `200 OK`
+```json
+[
+  {
+    "id": "507f1f77bcf86cd799439020",
+    "videoId": "507f1f77bcf86cd799439011",
+    "videoTitle": "The Matrix",
+    "rentedAt": "2024-01-15T10:30:00",
+    "returnedAt": null,
+    "status": "ACTIVE"
+  }
+]
+```
+
+**Errors:**
+- `401 Unauthorized` - Not authenticated
 
 ---
 
@@ -343,6 +524,16 @@ All error responses follow this format:
 | genre | string | Video genre |
 | availabilityStatus | boolean | Rental availability |
 
+### Rental
+| Field | Type | Description |
+|-------|------|-------------|
+| id | string | MongoDB ObjectId (auto-generated) |
+| videoId | string | MongoDB ObjectId of the rented video |
+| videoTitle | string | Title of the rented video |
+| rentedAt | datetime | Timestamp when video was rented (ISO 8601 format) |
+| returnedAt | datetime | Timestamp when video was returned (null if not returned) |
+| status | enum | `ACTIVE` or `RETURNED` |
+
 ---
 
 ## Role-Based Access Control
@@ -352,10 +543,15 @@ All error responses follow this format:
 | POST /api/auth/register | Public | Public |
 | POST /api/auth/login | Public | Public |
 | GET /api/videos | Yes | Yes |
+| GET /api/videos/available | Yes | Yes |
 | GET /api/videos/{id} | Yes | Yes |
 | POST /api/videos | No | Yes |
 | PUT /api/videos/{id} | No | Yes |
 | DELETE /api/videos/{id} | No | Yes |
+| POST /api/videos/{videoId}/rent | Yes | Yes |
+| POST /api/videos/{videoId}/return | Yes | Yes |
+| GET /api/rentals | Yes | Yes |
+| GET /api/rentals/active | Yes | Yes |
 
 ---
 
@@ -418,4 +614,34 @@ curl -X PUT http://localhost:8080/api/videos/507f1f77bcf86cd799439011 \
 ```bash
 curl -X DELETE http://localhost:8080/api/videos/507f1f77bcf86cd799439011 \
   -u "admin@example.com:adminpassword"
+```
+
+### Get available videos (authenticated)
+```bash
+curl -X GET http://localhost:8080/api/videos/available \
+  -u "john@example.com:password123"
+```
+
+### Rent a video (authenticated)
+```bash
+curl -X POST http://localhost:8080/api/videos/507f1f77bcf86cd799439011/rent \
+  -u "john@example.com:password123"
+```
+
+### Return a video (authenticated)
+```bash
+curl -X POST http://localhost:8080/api/videos/507f1f77bcf86cd799439011/return \
+  -u "john@example.com:password123"
+```
+
+### Get user rentals (authenticated)
+```bash
+curl -X GET http://localhost:8080/api/rentals \
+  -u "john@example.com:password123"
+```
+
+### Get user active rentals (authenticated)
+```bash
+curl -X GET http://localhost:8080/api/rentals/active \
+  -u "john@example.com:password123"
 ```

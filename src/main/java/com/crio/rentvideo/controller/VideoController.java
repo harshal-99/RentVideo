@@ -33,6 +33,12 @@ public class VideoController {
         return ResponseEntity.ok(videos);
     }
 
+    @GetMapping("/available")
+    public ResponseEntity<List<VideoResponse>> getAvailableVideos() {
+        List<VideoResponse> videos = videoService.getAvailableVideos();
+        return ResponseEntity.ok(videos);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<VideoResponse> getVideoById(@PathVariable String id) {
         VideoResponse video = videoService.getVideoById(id);
